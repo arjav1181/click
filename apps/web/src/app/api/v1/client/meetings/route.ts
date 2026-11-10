@@ -1,5 +1,5 @@
 import { meetingsRepo } from "@click/db";
-import { clientHandler, requireClientAuth } from "@/server/clientAuth";
+import { clientHandler, clientOptions, requireClientAuth } from "@/server/clientAuth";
 
 /**
  * Meetings a client app can attach a recording to. The client sends its API
@@ -19,3 +19,6 @@ export const GET = clientHandler(async (request) => {
   );
   return Response.json(result);
 });
+
+// A cross-origin client sends a preflight before the real request.
+export const OPTIONS = clientOptions;

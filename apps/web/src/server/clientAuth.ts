@@ -31,6 +31,19 @@ function allowedOrigins(): string[] {
     .filter(Boolean);
 }
 
+/**
+ * Whether an origin is allowed. An entry ending in `*` is a prefix match, so
+ * `chrome-extension://*` allows an unpacked extension whose id is not known
+ * until it is loaded.
+ */
+function originAllowed(origin: string, allowed: string[]): boolean {
+  return allowed.some((entry) => {
+    if (entry === "*") return true;
+    if (entry.endsWith("*")) return origin.startsWith(entry.slice(0, -1));
+    return entry === origin;
+  });
+}
+
 export function corsHeaders(request: Request): Record<string, string> {
   const origin = request.headers.get("origin");
   const allowed = allowedOrigins();
@@ -40,7 +53,7 @@ export function corsHeaders(request: Request): Record<string, string> {
     "Access-Control-Allow-Headers": "authorization, content-type",
     "Access-Control-Max-Age": "600",
   };
-  if (origin && (allowed.includes(origin) || allowed.includes("*"))) {
+  if (origin && originAllowed(origin, allowed)) {
     headers["Access-Control-Allow-Origin"] = allowed.includes("*") ? "*" : origin;
   }
   return headers;
@@ -69,9 +82,12 @@ export function clientHandler<Args extends unknown[]>(
   };
 }
 
-/** Answers the CORS preflight for a client route. */
-export function clientOptions(): Response {
-  return new Response(null, { status: 204, headers: corsHeaders(new Request("http://localhost")) });
+/**
+ * Answers the CORS preflight for a client route. The request is needed
+ * because the preflight carries the `Origin` the browser wants allowed.
+ */
+export function clientOptions(request: Request): Response {
+  return new Response(null, { status: 204, headers: corsHeaders(request) });
 }
 
 /**

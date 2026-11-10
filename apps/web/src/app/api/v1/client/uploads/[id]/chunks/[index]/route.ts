@@ -1,6 +1,6 @@
 import { uploadsRepo } from "@click/db";
 import { isChunkInRange, uploadPart } from "@click/backend";
-import { clientHandler, requireClientAuth } from "@/server/clientAuth";
+import { clientHandler, clientOptions, requireClientAuth } from "@/server/clientAuth";
 import { ApiError } from "@/server/http";
 
 /**
@@ -51,3 +51,6 @@ export const PUT = clientHandler(
     return Response.json({ ok: true, chunkIndex, receivedBytes });
   },
 );
+
+// A cross-origin client sends a preflight before the real request.
+export const OPTIONS = clientOptions;

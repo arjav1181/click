@@ -1,5 +1,5 @@
 import { uploadsRepo } from "@click/db";
-import { clientHandler, requireClientAuth } from "@/server/clientAuth";
+import { clientHandler, clientOptions, requireClientAuth } from "@/server/clientAuth";
 import { ApiError } from "@/server/http";
 
 /**
@@ -24,3 +24,6 @@ export const GET = clientHandler(
     });
   },
 );
+
+// A cross-origin client sends a preflight before the real request.
+export const OPTIONS = clientOptions;

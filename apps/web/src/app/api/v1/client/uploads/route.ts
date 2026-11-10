@@ -7,7 +7,7 @@ import {
   newStorageKey,
   uploadLimits,
 } from "@click/backend";
-import { clientHandler, requireClientAuth } from "@/server/clientAuth";
+import { clientHandler, clientOptions, requireClientAuth } from "@/server/clientAuth";
 import { ApiError } from "@/server/http";
 
 const schema = z.object({
@@ -80,3 +80,6 @@ export const POST = clientHandler(async (request) => {
     { status: 201 },
   );
 });
+
+// A cross-origin client sends a preflight before the real request.
+export const OPTIONS = clientOptions;
